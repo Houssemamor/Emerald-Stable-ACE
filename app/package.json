@@ -6,10 +6,16 @@
     "scripts": {
         "start": "electron .",
         "pack": "electron-builder --dir",
-        "dist": "electron-builder"
+        "dist": "electron-builder",
+        "dist:win": "electron-builder --win",
+        "dist:all": "electron-builder --win --publish never"
     },
-    "author": "",
+    "author": "HoussemAmor",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/houssemamor/Emerald-Stable-ACE.git"
+    },
     "devDependencies": {
         "electron": "^28.0.0",
         "electron-builder": "^24.9.1"
@@ -21,8 +27,29 @@
             "**/*",
             "!test/**"
         ],
+        "directories": {
+            "output": "dist"
+        },
         "win": {
-            "target": "portable"
+            "target": [
+                {
+                    "target": "portable",
+                    "arch": [
+                        "x64"
+                    ]
+                },
+                {
+                    "target": "zip",
+                    "arch": [
+                        "x64"
+                    ]
+                }
+            ],
+            "icon": "assets/icon.ico",
+            "signAndEditExecutable": false
+        },
+        "portable": {
+            "artifactName": "${productName}-${version}-Portable.exe"
         }
     }
 }
