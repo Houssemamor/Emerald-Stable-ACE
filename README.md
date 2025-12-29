@@ -6,7 +6,7 @@ A desktop application for generating stable ACE (Arbitrary Code Execution) speci
 
 ## Web Version
 
-**[Try it online!](https://houssemamor.github.io/emerald-ace-generator/)** - No installation required!
+**[Try it online!](https://houssemamor.github.io/Emerald-Stable-ACE/)** - No installation required!
 
 The web version runs entirely in your browser and supports:
 - Loading and patching save files
