@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+    <title>Emerald ACE Generator</title>
+    <style>
+        /* 
+         * Dark Mode Theme with CSS Custom Properties
+         * Design: Minimal, functional, focused on usability
+         */
+
+        :root {
+            /* Dark theme colors (default) */
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-tertiary: #0f3460;
+            --bg-card: #1f2937;
+            --bg-input: #252d3d;
+            --bg-hover: #2d3748;
+
+            --text-primary: #e2e8f0;
+            --text-secondary: #a0aec0;
+            --text-muted: #718096;
+
+            --border-color: #2d3748;
+            --border-focus: #4a90d9;
+
+            --accent-primary: #4a90d9;
+            --accent-hover: #357abd;
+            --accent-success: #48bb78;
+            --accent-warning: #ed8936;
+            --accent-error: #fc8181;
+
+            --slot-empty: #2d3748;
+            --slot-filled: #4a5568;
+            --slot-ace: #9f7aea;
+            --slot-bootstrap: #48bb78;
+            --slot-bad-egg: #fc8181;
+
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--text-primary);
+            background-color: var(--bg-primary);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* Main container - two column layout */
+        .app-container {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Left panel - controls */
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Right panel - visualization */
+        .visualization-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Card component */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        h1 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        /* File selection */
+        .file-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .file-path {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-input);
+            font-size: 13px;
+            color: var(--text-muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-path.has-file {
+            color: var(--text-primary);
+        }
+
+        /* Buttons */
+        button {
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        button:hover:not(:disabled) {
+            background: var(--bg-hover);
+            border-color: var(--border-focus);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        button.primary {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: #fff;
+        }
+
+        button.primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        /* Form elements */
+        label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 13px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        select:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Radio group */
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .radio-option:hover:not(.disabled) {
+            border-color: var(--border-focus);
+            background: var(--bg-hover);
+        }
+
+        .radio-option.selected {
+            border-color: var(--accent-primary);
+            background: rgba(74, 144, 217, 0.1);
+        }
+
+        .radio-option.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .radio-option input[type="radio"] {
+            margin-top: 2px;
+            accent-color: var(--accent-primary);
+        }
+
+        .radio-label {
+            flex: 1;
+        }
+
+        .radio-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .radio-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Checkbox */
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent-primary);
+        }
+
+        .checkbox-label {
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        /* Info box */
+        .info-box {
+            padding: 10px 12px;
+            background: rgba(74, 144, 217, 0.1);
+            border: 1px solid var(--accent-primary);
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--accent-primary);
+        }
+
+        .info-box.warning {
+            background: rgba(237, 137, 54, 0.1);
+            border-color: var(--accent-warning);
+            color: var(--accent-warning);
+        }
+
+        .info-box.error {
+            background: rgba(252, 129, 129, 0.1);
+            border-color: var(--accent-error);
+            color: var(--accent-error);
+        }
+
+        .info-box.success {
+            background: rgba(72, 187, 120, 0.1);
+            border-color: var(--accent-success);
+            color: var(--accent-success);
+        }
+
+        /* Status display */
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .status-item {
+            padding: 8px;
+            background: var(--bg-input);
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .status-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-value {
+            font-size: 14px;
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        /* Action row */
+        .action-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .action-row button {
+            flex: 1;
+        }
+
+        /* Hidden state */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Constraints list */
+        .constraints {
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: rgba(237, 137, 54, 0.1);
+            border: 1px solid var(--accent-warning);
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .constraints-title {
+            font-weight: 500;
+            color: var(--accent-warning);
+            margin-bottom: 4px;
+        }
+
+        .constraints ul {
+            margin: 0;
+            padding-left: 16px;
+            color: var(--accent-warning);
+        }
+
+        /* ================================================
+         * TRAINER CARD
+         * ================================================ */
+        .trainer-card {
+            background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-secondary) 100%);
+            border: 2px solid var(--border-color);
+        }
+
+        .trainer-card .card-header {
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .trainer-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .trainer-name {
+            grid-column: 1 / -1;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-align: center;
+            padding: 8px 0;
+        }
+
+        .trainer-stat {
+            text-align: center;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+        }
+
+        .trainer-stat-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .trainer-stat-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-top: 2px;
+        }
+
+        /* ================================================
+         * PARTY DISPLAY
+         * ================================================ */
+        .party-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+        }
+
+        .party-slot {
+            aspect-ratio: 1;
+            background: var(--slot-empty);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: var(--text-muted);
+            transition: all 0.15s ease;
+        }
+
+        .party-slot.filled {
+            background: var(--slot-filled);
+            border-color: var(--accent-primary);
+        }
+
+        .party-slot.bad-egg {
+            background: rgba(252, 129, 129, 0.2);
+            border-color: var(--slot-bad-egg);
+        }
+
+        .party-slot-name {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-primary);
+            text-align: center;
+            word-break: break-all;
+        }
+
+        .party-slot-species {
+            font-size: 9px;
+            color: var(--text-muted);
+        }
+
+        /* ================================================
+         * BOX VISUALIZER
+         * ================================================ */
+        .box-tabs {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .box-tab {
+            padding: 6px 10px;
+            font-size: 11px;
+            font-weight: 500;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .box-tab:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-focus);
+        }
+
+        .box-tab.active {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: #fff;
+        }
+
+        .box-name-display {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-align: center;
+            padding: 8px;
+            background: var(--bg-input);
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .box-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 4px;
+        }
+
+        .box-slot {
+            aspect-ratio: 1;
+            background: var(--slot-empty);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+            color: var(--text-muted);
+            cursor: default;
+            transition: all 0.1s ease;
+            position: relative;
+        }
+
+        .box-slot:hover {
+            transform: scale(1.1);
+            z-index: 1;
+        }
+
+        .box-slot.filled {
+            background: var(--slot-filled);
+        }
+
+        .box-slot.ace-slot {
+            background: var(--slot-ace);
+            border-color: var(--slot-ace);
+        }
+
+        .box-slot.bootstrap-slot {
+            background: var(--slot-bootstrap);
+            border-color: var(--slot-bootstrap);
+        }
+
+        .box-slot.bad-egg {
+            background: var(--slot-bad-egg);
+            border-color: var(--slot-bad-egg);
+        }
+
+        .box-slot-tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 10px;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+            z-index: 10;
+        }
+
+        .box-slot:hover .box-slot-tooltip {
+            opacity: 1;
+        }
+
+        /* Box legend */
+        .box-legend {
+            display: flex;
+            gap: 16px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        .legend-color.empty {
+            background: var(--slot-empty);
+        }
+
+        .legend-color.filled {
+            background: var(--slot-filled);
+        }
+
+        .legend-color.ace {
+            background: var(--slot-ace);
+        }
+
+        .legend-color.bootstrap {
+            background: var(--slot-bootstrap);
+        }
+
+        .legend-color.bad-egg {
+            background: var(--slot-bad-egg);
+        }
+
+        /* Empty state placeholder */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 14px;
+        }
+
+        /* Section spacing */
+        .section-gap {
+            margin-top: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Left Panel: Controls -->
+        <div class="control-panel">
+            <div class="card">
+                <h1>Emerald ACE Generator</h1>
+                <p class="subtitle">Generate stable ACE species and Thumb-ARM bootstrap</p>
+            </div>
+
+            <!-- File Selection -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Save File</span>
+                </div>
+                <div class="file-row">
+                    <div id="filePath" class="file-path">No file selected</div>
+                    <button id="btnSelectFile">Browse</button>
+                </div>
+                <div id="saveInfo" class="status-grid section-gap hidden">
+                    <div class="status-item">
+                        <div class="status-label">Active Slot</div>
+                        <div id="activeSlot" class="status-value">-</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">Sections</div>
+                        <div id="sectionsFound" class="status-value">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Language Selection -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Game Language</span>
+                </div>
+                <select id="languageSelect" disabled>
+                    <option value="">-- Select language --</option>
+                    <option value="english">English</option>
+                    <option value="german">German</option>
+                    <option value="french">French</option>
+                    <option value="italian">Italian</option>
+                    <option value="spanish">Spanish</option>
+                </select>
+            </div>
+
+            <!-- Operation Mode -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Operation Mode</span>
+                </div>
+                <div class="checkbox-row">
+                    <input type="checkbox" id="boxNamesOnly">
+                    <label class="checkbox-label" for="boxNamesOnly">
+                        Only change box names (skip species generation)
+                    </label>
+                </div>
+            </div>
+
+            <!-- Species Type Selection -->
+            <div id="speciesSection" class="card">
+                <div class="card-header">
+                    <span class="card-title">Species Type</span>
+                </div>
+                <div id="speciesOptions" class="radio-group">
+                    <div class="radio-option disabled" data-type="arm-stable">
+                        <input type="radio" name="speciesType" value="arm-stable" disabled>
+                        <div class="radio-label">
+                            <div class="radio-title">ARM Stable</div>
+                            <div class="radio-desc">Direct summary access</div>
+                        </div>
+                    </div>
+                    <div class="radio-option disabled" data-type="arm-metastable">
+                        <input type="radio" name="speciesType" value="arm-metastable" disabled>
+                        <div class="radio-label">
+                            <div class="radio-title">ARM Metastable</div>
+                            <div class="radio-desc">Scroll from another summary</div>
+                        </div>
+                    </div>
+                    <div class="radio-option disabled" data-type="thumb">
+                        <input type="radio" name="speciesType" value="thumb" disabled>
+                        <div class="radio-label">
+                            <div class="radio-title">Thumb (+ Bootstrap)</div>
+                            <div class="radio-desc">Includes Thumb-ARM bootstrap</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="constraints" class="constraints hidden">
+                    <div class="constraints-title">Requirements:</div>
+                    <ul id="constraintsList"></ul>
+                </div>
+            </div>
+
+            <!-- Bootstrap Option -->
+            <div id="bootstrapSection" class="card hidden">
+                <div class="card-header">
+                    <span class="card-title">Additional Options</span>
+                </div>
+                <div class="checkbox-row">
+                    <input type="checkbox" id="includeBootstrap">
+                    <label class="checkbox-label" for="includeBootstrap">
+                        Include Thumb-ARM bootstrap (Box 12 Slot 4)
+                    </label>
+                </div>
+            </div>
+
+            <!-- ACE Code Selection -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">ACE Code (Box Names)</span>
+                </div>
+                <div class="info-box warning" style="margin-bottom: 12px;">
+                    Without an ACE code, viewing summary will freeze the game!
+                </div>
+                <label for="aceCodeSelect">Select code:</label>
+                <select id="aceCodeSelect" disabled>
+                    <option value="">-- No code (freeze!) --</option>
+                    <option value="exitOnly">Exit Only - Safe exit</option>
+                </select>
+                <div id="aceCodeDescription" class="info-box section-gap hidden"></div>
+            </div>
+
+            <!-- Status/Errors -->
+            <div id="messageBox" class="info-box hidden"></div>
+
+            <!-- Action Buttons -->
+            <div class="action-row">
+                <button id="btnGenerate" class="primary" disabled>Generate ACE Species</button>
+            </div>
+            <div id="btnGenerateBoxNamesRow" class="action-row hidden">
+                <button id="btnGenerateBoxNames" class="primary" disabled>Write Box Names Only</button>
+            </div>
+        </div>
+
+        <!-- Right Panel: Visualization -->
+        <div class="visualization-panel">
+            <!-- Trainer Card -->
+            <div id="trainerCardSection" class="card trainer-card hidden">
+                <div class="card-header">
+                    <span class="card-title">Trainer Card</span>
+                </div>
+                <div class="trainer-name" id="trainerName">-</div>
+                <div class="trainer-info-grid">
+                    <div class="trainer-stat">
+                        <div class="trainer-stat-label">Trainer ID</div>
+                        <div class="trainer-stat-value" id="trainerTid">-</div>
+                    </div>
+                    <div class="trainer-stat">
+                        <div class="trainer-stat-label">Secret ID</div>
+                        <div class="trainer-stat-value" id="trainerSid">-</div>
+                    </div>
+                    <div class="trainer-stat">
+                        <div class="trainer-stat-label">Gender</div>
+                        <div class="trainer-stat-value" id="trainerGender">-</div>
+                    </div>
+                    <div class="trainer-stat">
+                        <div class="trainer-stat-label">Play Time</div>
+                        <div class="trainer-stat-value" id="trainerPlaytime">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Party Display -->
+            <div id="partySection" class="card hidden">
+                <div class="card-header">
+                    <span class="card-title">Party Pokemon</span>
+                </div>
+                <div id="partyGrid" class="party-grid">
+                    <!-- Slots generated by JS -->
+                </div>
+            </div>
+
+            <!-- Box Visualizer -->
+            <div id="boxSection" class="card hidden">
+                <div class="card-header">
+                    <span class="card-title">PC Boxes</span>
+                </div>
+                <div id="boxTabs" class="box-tabs">
+                    <!-- Tabs generated by JS -->
+                </div>
+                <div id="boxNameDisplay" class="box-name-display">-</div>
+                <div id="boxGrid" class="box-grid">
+                    <!-- Slots generated by JS -->
+                </div>
+                <div class="box-legend">
+                    <div class="legend-item">
+                        <div class="legend-color empty"></div>
+                        <span>Empty</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color filled"></div>
+                        <span>Pokemon</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color ace"></div>
+                        <span>ACE Slot (10-19)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color bootstrap"></div>
+                        <span>Bootstrap (12-4)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color bad-egg"></div>
+                        <span>Bad Egg/Glitch</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty state when no file loaded -->
+            <div id="emptyState" class="card empty-state">
+                <div class="empty-state-icon">&#128193;</div>
+                <div class="empty-state-text">Load a save file to view trainer info and Pokemon</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+
+</html>
